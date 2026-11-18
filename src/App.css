@@ -1,7 +1,14 @@
 .page-loading {
+  min-height: 100vh;
+  box-sizing: border-box;
   padding: 120px 24px;
   text-align: center;
-  color: var(--ink2, #6b6b70);
-  background: var(--bg, #fafafa);
+  color: var(--ink2, #555c58);
+  background: var(--bg, #fcfcfb);
   font-size: 15px;
+}
+
+:root[data-theme="dark"] .page-loading {
+  --bg: #151816;
+  --ink2: #b6bfb8;
 }

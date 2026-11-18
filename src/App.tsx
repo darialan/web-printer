@@ -3,13 +3,14 @@ import { ConfigProvider } from 'antd';
 import { LandingPage } from './landing/landing-page';
 import { createAntdTheme } from './landing/antd-theme';
 import { ThemeProvider } from './landing/theme';
-import { LocaleProvider } from './landing/locale';
+import { copy, LocaleProvider, useLocale } from './landing/locale';
 import { trackRoute } from './analytics';
 import './App.css';
 
 const WorkbenchPage = lazy(() => import('./demo/workbench-page'));
 
-function App() {
+function AppContent() {
+  const [locale] = useLocale();
   const [hash, setHash] = useState(() => {
     const initial = window.location.hash;
     if (initial === '#/benchmark' || initial.startsWith('#/benchmark')) {
@@ -36,15 +37,20 @@ function App() {
   useEffect(() => {
     trackRoute(hash);
   }, [hash]);
+
+  return hash.startsWith('#/playground') ? (
+    <Suspense fallback={<div className="page-loading" role="status">{copy[locale].openingWorkbench}</div>}>
+      <WorkbenchPage />
+    </Suspense>
+  ) : <LandingPage />;
+}
+
+function App() {
   return (
     <LocaleProvider>
       <ThemeProvider>
         <ConfigProvider theme={createAntdTheme()}>
-          {hash.startsWith('#/playground') ? (
-            <Suspense fallback={<div className="page-loading" role="status">正在打开打印工作台…</div>}>
-              <WorkbenchPage />
-            </Suspense>
-          ) : <LandingPage />}
+          <AppContent />
         </ConfigProvider>
       </ThemeProvider>
     </LocaleProvider>
